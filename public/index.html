@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Datumsrechner – Tage zwischen Daten &amp; Datum berechnen</title>
+    <meta
+      name="description"
+      content="Moderner, dunkler Datumsrechner als PWA: Berechne präzise Tage, Wochen und Monate zwischen zwei Daten oder addiere Tage auf ein Datum – immer mit Wochentag."
+    />
+    <meta name="theme-color" content="#0b0d11" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Datum" />
+
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4.5" width="18" height="16.5" rx="3.5" />
+              <line x1="3" y1="9.5" x2="21" y2="9.5" />
+              <line x1="8" y1="2.5" x2="8" y2="6" />
+              <line x1="16" y1="2.5" x2="16" y2="6" />
+              <circle cx="8.5" cy="14" r="1.15" fill="currentColor" stroke="none" />
+              <circle cx="12" cy="14" r="1.15" fill="currentColor" stroke="none" />
+              <circle cx="15.5" cy="14" r="1.15" fill="currentColor" stroke="none" />
+              <circle cx="8.5" cy="17.5" r="1.15" fill="currentColor" stroke="none" />
+              <circle cx="12" cy="17.5" r="1.15" fill="currentColor" stroke="none" />
+            </svg>
+          </div>
+          <h1 class="brand-title">Datumsrechner</h1>
+        </div>
+        <time id="header-today" class="today-label" datetime=""></time>
+      </header>
+
+      <nav class="mode-switch" role="tablist" aria-label="Berechnungsmodus">
+        <div class="mode-switch-indicator" id="mode-indicator" aria-hidden="true"></div>
+        <button
+          id="tab-diff"
+          class="mode-tab is-active"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-diff"
+          data-mode="diff"
+        >
+          Zeitspanne
+        </button>
+        <button
+          id="tab-add"
+          class="mode-tab"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-add"
+          data-mode="add"
+        >
+          Tage addieren
+        </button>
+      </nav>
+
+      <main class="main-content">
+        <!-- MODE 1: Tage zwischen zwei Daten -->
+        <section
+          id="panel-diff"
+          class="mode-panel is-active"
+          role="tabpanel"
+          aria-labelledby="tab-diff"
+        >
+          <div class="surface input-group">
+            <div class="field-block">
+              <div class="field-header">
+                <label class="field-label" for="diff-start">Startdatum</label>
+                <button
+                  id="diff-start-today"
+                  class="text-action"
+                  type="button"
+                  hidden
+                >
+                  Heute
+                </button>
+              </div>
+              <div class="date-input-wrap">
+                <input
+                  id="diff-start"
+                  class="date-input"
+                  type="date"
+                  aria-describedby="diff-start-weekday"
+                />
+              </div>
+              <p id="diff-start-weekday" class="weekday-readout"></p>
+            </div>
+
+            <div class="field-divider">
+              <span class="divider-line" aria-hidden="true"></span>
+              <button
+                id="diff-swap"
+                class="swap-button"
+                type="button"
+                title="Start- und Zieldatum tauschen"
+                aria-label="Start- und Zieldatum tauschen"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 16V4m0 0L3 8m4-4l4 4" />
+                  <path d="M17 8v12m0 0l4-4m-4 4l-4-4" />
+                </svg>
+              </button>
+              <span class="divider-line" aria-hidden="true"></span>
+            </div>
+
+            <div class="field-block">
+              <div class="field-header">
+                <label class="field-label" for="diff-end">Zieldatum</label>
+                <button
+                  id="diff-end-clear"
+                  class="text-action"
+                  type="button"
+                  hidden
+                >
+                  Leeren
+                </button>
+              </div>
+              <div class="date-input-wrap">
+                <input
+                  id="diff-end"
+                  class="date-input"
+                  type="date"
+                  aria-describedby="diff-end-weekday"
+                />
+              </div>
+              <p id="diff-end-weekday" class="weekday-readout is-placeholder">
+                Zieldatum auswählen
+              </p>
+            </div>
+          </div>
+
+          <!-- Ergebnis Zeitspanne -->
+          <section
+            id="diff-result-surface"
+            class="surface result-surface"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <div id="diff-empty" class="empty-state">
+              <p class="empty-title">Wähle ein Zieldatum</p>
+              <p class="empty-subtitle">
+                Die Differenz in Tagen, Wochen und Monaten erscheint sofort.
+              </p>
+              <div class="quick-chips" role="group" aria-label="Schnellauswahl Zieldatum">
+                <button class="chip" type="button" data-quick-target="month-end">Monatsende</button>
+                <button class="chip" type="button" data-quick-target="year-end">Jahresende</button>
+                <button class="chip" type="button" data-quick-target="+30">+30 Tage</button>
+                <button class="chip" type="button" data-quick-target="+90">+90 Tage</button>
+              </div>
+            </div>
+
+            <div id="diff-output" class="result-content" hidden>
+              <div class="result-topbar">
+                <span id="diff-direction" class="direction-label"></span>
+                <button
+                  id="diff-copy"
+                  class="copy-button"
+                  type="button"
+                  aria-label="Ergebnis kopieren"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <span>Kopieren</span>
+                </button>
+              </div>
+
+              <div class="hero-metric">
+                <span id="diff-days-value" class="hero-number">0</span>
+                <span id="diff-days-unit" class="hero-unit">Tage</span>
+              </div>
+
+              <div class="metrics-row">
+                <div class="metric-cell">
+                  <span class="metric-label">Wochen</span>
+                  <span id="diff-weeks-value" class="metric-value">0 Wochen</span>
+                  <span id="diff-weeks-sub" class="metric-sub"></span>
+                </div>
+                <div class="metric-divider" aria-hidden="true"></div>
+                <div class="metric-cell">
+                  <span class="metric-label">Monate</span>
+                  <span id="diff-months-value" class="metric-value">0 Monate</span>
+                  <span id="diff-months-sub" class="metric-sub"></span>
+                </div>
+              </div>
+
+              <div class="span-summary" id="diff-span-summary">
+                <div class="span-point">
+                  <span id="diff-summary-start-day" class="span-weekday"></span>
+                  <span id="diff-summary-start-date" class="span-date"></span>
+                </div>
+                <span class="span-arrow" aria-hidden="true">→</span>
+                <div class="span-point span-point--end">
+                  <span id="diff-summary-end-day" class="span-weekday"></span>
+                  <span id="diff-summary-end-date" class="span-date"></span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- MODE 2: Tage auf ein Datum draufrechnen -->
+        <section
+          id="panel-add"
+          class="mode-panel"
+          role="tabpanel"
+          aria-labelledby="tab-add"
+          hidden
+        >
+          <div class="surface input-group">
+            <div class="field-block">
+              <div class="field-header">
+                <label class="field-label" for="add-start">Ausgangsdatum</label>
+                <button
+                  id="add-start-today"
+                  class="text-action"
+                  type="button"
+                  hidden
+                >
+                  Heute
+                </button>
+              </div>
+              <div class="date-input-wrap">
+                <input
+                  id="add-start"
+                  class="date-input"
+                  type="date"
+                  aria-describedby="add-start-weekday"
+                />
+              </div>
+              <p id="add-start-weekday" class="weekday-readout"></p>
+            </div>
+
+            <div class="field-separator" aria-hidden="true"></div>
+
+            <div class="field-block">
+              <div class="field-header">
+                <label class="field-label" for="add-days">Anzahl Tage</label>
+                <div class="sign-toggle" role="group" aria-label="Rechenart">
+                  <button
+                    id="sign-plus"
+                    class="sign-btn is-active"
+                    type="button"
+                    data-sign="1"
+                    aria-pressed="true"
+                  >
+                    + Addieren
+                  </button>
+                  <button
+                    id="sign-minus"
+                    class="sign-btn"
+                    type="button"
+                    data-sign="-1"
+                    aria-pressed="false"
+                  >
+                    − Abziehen
+                  </button>
+                </div>
+              </div>
+
+              <div class="number-input-row">
+                <span id="add-sign-prefix" class="sign-prefix" aria-hidden="true">+</span>
+                <input
+                  id="add-days"
+                  class="number-input"
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="365000"
+                  step="1"
+                  placeholder="z. B. 30"
+                  autocomplete="off"
+                />
+                <span class="number-unit">Tage</span>
+              </div>
+
+              <div class="quick-chips quick-chips--left" role="group" aria-label="Schnellauswahl Tage">
+                <button class="chip" type="button" data-quick-days="7">7</button>
+                <button class="chip" type="button" data-quick-days="14">14</button>
+                <button class="chip" type="button" data-quick-days="30">30</button>
+                <button class="chip" type="button" data-quick-days="90">90</button>
+                <button class="chip" type="button" data-quick-days="180">180</button>
+                <button class="chip" type="button" data-quick-days="365">365</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ergebnis Tage addieren -->
+          <section
+            id="add-result-surface"
+            class="surface result-surface"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <div id="add-empty" class="empty-state">
+              <p class="empty-title">Anzahl an Tagen eingeben</p>
+              <p class="empty-subtitle">
+                Das Ergebnisdatum inklusive Wochentag wird direkt berechnet.
+              </p>
+            </div>
+
+            <div id="add-output" class="result-content" hidden>
+              <div class="result-topbar">
+                <span id="add-summary-label" class="direction-label">Ergebnisdatum</span>
+                <button
+                  id="add-copy"
+                  class="copy-button"
+                  type="button"
+                  aria-label="Ergebnisdatum kopieren"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <span>Kopieren</span>
+                </button>
+              </div>
+
+              <div class="result-date-hero">
+                <span id="add-result-weekday" class="result-weekday"></span>
+                <span id="add-result-date" class="result-date-main"></span>
+              </div>
+
+              <div class="result-meta-row">
+                <span id="add-result-kw" class="meta-item"></span>
+                <span class="meta-dot" aria-hidden="true">·</span>
+                <span id="add-result-weeks" class="meta-item"></span>
+              </div>
+
+              <div class="span-summary">
+                <div class="span-point">
+                  <span id="add-summary-start-day" class="span-weekday"></span>
+                  <span id="add-summary-start-date" class="span-date"></span>
+                </div>
+                <span id="add-summary-delta" class="span-delta"></span>
+                <div class="span-point span-point--end">
+                  <span id="add-summary-end-day" class="span-weekday"></span>
+                  <span id="add-summary-end-date" class="span-date"></span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <span>Ohne Uhrzeit · Reine Kalendertage</span>
+      </footer>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
