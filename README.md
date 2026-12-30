@@ -1,6 +1,6 @@
-# Datumsrechner (PWA)
+# WOrLdBEReiser Datumsrechner (PWA)
 
-Ein moderner, aufgeräumter Datumsrechner im dunklen Design als offline-fähige Progressive Web App (PWA).
+Ein moderner, aufgeräumter Datumsrechner im dunklen WOrLdBEReiser-Design als offline-fähige Progressive Web App (PWA).
 
 ## Funktionen
 - **Zeitspanne zwischen zwei Daten:**
@@ -14,8 +14,8 @@ Ein moderner, aufgeräumter Datumsrechner im dunklen Design als offline-fähige 
   - Direkte Ausgabe des Ergebnisdatums inklusive **Wochentag** und Kalenderwoche.
   - Schnellauswahl-Buttons (7, 14, 30, 90, 180, 365 Tage).
 - **PWA & Offline-Support:**
-  - Installierbar auf iPhone, Android und Desktop („Zum Home-Bildschirm“).
-  - Vollständig offline nutzbar über Service Worker (`public/sw.js`).
+  - Installierbar auf iPhone, Android und Desktop („Zum Home-Bildschirm“) mit WOrLdBEReiser-App-Icon.
+  - Vollständig offline nutzbar über Service Worker (`public/sw.js`) inkl. **„App aktualisieren“**-Button für sofortige Updates im Standalone-Modus.
 
 ## Lokal starten
 ```bash

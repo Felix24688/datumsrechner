@@ -17,14 +17,18 @@ let addSign = 1; // 1 = addieren, -1 = subtrahieren
 let lastDiffCopyText = '';
 let lastAddCopyText = '';
 let lastKnownToday = getTodayISO();
+let swRegistration = null;
 
-// Elements — Header & Tabs
+// Elements — Header, Tabs & Footer
 const headerTodayEl = document.getElementById('header-today');
 const modeSwitchEl = document.querySelector('.mode-switch');
 const tabDiffEl = document.getElementById('tab-diff');
 const tabAddEl = document.getElementById('tab-add');
 const panelDiffEl = document.getElementById('panel-diff');
 const panelAddEl = document.getElementById('panel-add');
+const appRefreshBtn = document.getElementById('app-refresh');
+const appRefreshLabelEl = document.getElementById('app-refresh-label');
+const appRefreshStatusEl = document.getElementById('app-refresh-status');
 
 // Elements — Mode 1 (Diff)
 const diffStartEl = document.getElementById('diff-start');
@@ -87,7 +91,7 @@ function renderWeekdayReadout(el, isoStr, placeholderText) {
   el.classList.remove('is-placeholder');
   el.innerHTML = '';
 
-  const mainText = document.createTextNode(`${info.weekday}, ${info.long}`);
+  const mainText = document.createTextNode(`${info.weekday}, ${info.long} `);
   const kwSpan = document.createElement('span');
   kwSpan.className = 'kw-badge';
   kwSpan.textContent = `· KW ${info.isoWeek}`;
@@ -476,6 +480,10 @@ function initEvents() {
     copyWithFeedback(addCopyBtn, lastAddCopyText)
   );
 
+  if (appRefreshBtn) {
+    appRefreshBtn.addEventListener('click', refreshApp);
+  }
+
   // Refresh "today" if the installed PWA stays open past midnight
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
@@ -493,16 +501,95 @@ function initEvents() {
 }
 
 /**
- * Register PWA Service Worker
+ * Mark the refresh button when a newer Service Worker is waiting
+ */
+function markUpdateAvailable() {
+  if (!appRefreshBtn || !appRefreshLabelEl) return;
+  appRefreshBtn.classList.add('has-update');
+  appRefreshLabelEl.textContent = 'Update verfügbar – aktualisieren';
+}
+
+/**
+ * Safely check for updates, clear stale PWA caches when online, and reload the app
+ */
+async function refreshApp() {
+  if (!appRefreshBtn || appRefreshBtn.disabled) return;
+
+  appRefreshBtn.disabled = true;
+  appRefreshBtn.classList.add('is-loading');
+  if (appRefreshStatusEl) appRefreshStatusEl.textContent = '';
+  if (appRefreshLabelEl) appRefreshLabelEl.textContent = 'Aktualisiere…';
+
+  try {
+    // Verify network reachability before clearing caches so offline mode never breaks
+    if (!navigator.onLine) {
+      throw new Error('offline');
+    }
+
+    const probe = await fetch(`./manifest.webmanifest?refresh=${Date.now()}`, {
+      cache: 'no-store',
+    });
+    if (!probe.ok) {
+      throw new Error('network');
+    }
+
+    if (swRegistration) {
+      await swRegistration.update().catch(() => {});
+      if (swRegistration.waiting) {
+        swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+      }
+    }
+
+    if ('caches' in window) {
+      const cacheNames = await caches.keys();
+      await Promise.all(cacheNames.map((name) => caches.delete(name)));
+    }
+
+    window.location.reload();
+  } catch {
+    appRefreshBtn.disabled = false;
+    appRefreshBtn.classList.remove('is-loading');
+    if (appRefreshLabelEl) appRefreshLabelEl.textContent = 'App aktualisieren';
+    if (appRefreshStatusEl) {
+      appRefreshStatusEl.textContent = 'Offline – Aktualisierung gerade nicht möglich';
+      window.setTimeout(() => {
+        if (appRefreshStatusEl) appRefreshStatusEl.textContent = '';
+      }, 3500);
+    }
+  }
+}
+
+/**
+ * Register PWA Service Worker and listen for updates
  */
 function registerServiceWorker() {
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch((err) => {
-        console.warn('Service Worker Registrierung fehlgeschlagen:', err);
+  if (!('serviceWorker' in navigator)) return;
+
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js');
+      swRegistration = reg;
+
+      if (reg.waiting) {
+        markUpdateAvailable();
+      }
+
+      reg.addEventListener('updatefound', () => {
+        const installing = reg.installing;
+        if (!installing) return;
+        installing.addEventListener('statechange', () => {
+          if (
+            installing.state === 'installed' &&
+            navigator.serviceWorker.controller
+          ) {
+            markUpdateAvailable();
+          }
+        });
       });
-    });
-  }
+    } catch (err) {
+      console.warn('Service Worker Registrierung fehlgeschlagen:', err);
+    }
+  });
 }
 
 /**

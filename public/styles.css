@@ -112,25 +112,35 @@ body {
   display: flex;
   align-items: center;
   gap: 11px;
+  min-width: 0;
 }
 
-.brand-mark {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  box-shadow: var(--highlight-top);
-  color: var(--accent-soft);
-  display: grid;
-  place-items: center;
+.brand-logo {
+  width: 56px;
+  height: auto;
+  display: block;
   flex-shrink: 0;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
 }
 
 .brand-title {
   margin: 0;
-  font-size: 1.125rem;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 0;
+}
+
+.brand-kicker {
+  font-size: 0.78rem;
   font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #e6cdb5;
+}
+
+.brand-main {
+  font-size: 1.06rem;
+  font-weight: 650;
   letter-spacing: -0.02em;
   color: var(--text-primary);
 }
@@ -141,6 +151,7 @@ body {
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* ==========================================================================
@@ -867,16 +878,86 @@ body {
 }
 
 /* ==========================================================================
-   Footer
+   Footer & App Refresh
    ========================================================================== */
 
 .app-footer {
   margin-top: auto;
-  padding-top: 8px;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
   text-align: center;
   font-size: 0.75rem;
   color: var(--text-muted);
   letter-spacing: 0.01em;
+}
+
+.footer-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.refresh-button {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 7px 13px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: background-color var(--t-fast) ease, color var(--t-fast) ease,
+    border-color var(--t-fast) ease, transform var(--t-fast) ease;
+}
+
+.refresh-button:hover:not(:disabled) {
+  background: var(--bg-control-hover);
+  border-color: var(--border-medium);
+  color: var(--text-primary);
+}
+
+.refresh-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.refresh-button:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.refresh-button.has-update {
+  border-color: rgba(56, 189, 248, 0.4);
+  background: var(--accent-bg);
+  color: var(--accent-soft);
+}
+
+.refresh-button.is-loading .refresh-icon {
+  animation: spin 750ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.refresh-status {
+  font-size: 0.74rem;
+  color: var(--tone-past);
+  min-height: 1.1em;
+}
+
+.refresh-status:empty {
+  display: none;
 }
 
 /* ==========================================================================
@@ -886,6 +967,14 @@ body {
 @media (max-width: 390px) {
   .app-shell {
     gap: 16px;
+  }
+
+  .brand-logo {
+    width: 44px;
+  }
+
+  .brand-main {
+    font-size: 0.98rem;
   }
 
   .input-group,

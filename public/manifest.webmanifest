@@ -1,7 +1,7 @@
 {
-  "name": "Datumsrechner",
-  "short_name": "Datum",
-  "description": "Tage zwischen zwei Daten berechnen sowie Tage auf ein Datum addieren oder subtrahieren – mit Wochen, Monaten und Wochentagen.",
+  "name": "WOrLdBEReiser Datumsrechner",
+  "short_name": "Datumsrechner",
+  "description": "WOrLdBEReiser Datumsrechner: Tage zwischen zwei Daten berechnen sowie Tage auf ein Datum addieren oder subtrahieren – mit Wochen, Monaten und Wochentagen.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
