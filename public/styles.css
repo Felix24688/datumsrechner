@@ -960,6 +960,27 @@ body {
   display: none;
 }
 
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+  margin-top: 2px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.footer-legal a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color var(--t-fast) ease;
+}
+
+.footer-legal a:hover {
+  color: var(--accent-soft);
+}
+
 /* ==========================================================================
    Responsive Refinements
    ========================================================================== */

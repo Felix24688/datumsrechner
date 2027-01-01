@@ -1,4 +1,4 @@
-const CACHE_NAME = 'datumsrechner-v2';
+const CACHE_NAME = 'datumsrechner-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -6,6 +6,9 @@ const APP_SHELL = [
   './app.js',
   './date-math.js',
   './manifest.webmanifest',
+  './fonts/fonts.css',
+  './fonts/inter-latin.woff2',
+  './fonts/inter-latin-ext.woff2',
   './icons/logo-mark.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
